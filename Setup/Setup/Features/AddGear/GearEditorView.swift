@@ -33,6 +33,8 @@ struct GearEditorView: View {
     @State private var lookupQuery = ""
     @State private var hasSaved = false
 
+    @ScaledMetric(relativeTo: .body) private var thumbnailSize: CGFloat = 60
+
     private enum IdentificationState {
         case idle
         case loading
@@ -224,7 +226,6 @@ struct GearEditorView: View {
                 TextField("Optional", text: $draft.priceText)
                     .keyboardType(.decimalPad)
                     .multilineTextAlignment(.trailing)
-                    .frame(maxWidth: 120)
                 Text(draft.currencyCode)
                     .foregroundStyle(.secondary)
             }
@@ -276,7 +277,7 @@ struct GearEditorView: View {
         Section {
             HStack(spacing: 14) {
                 GearThumbnail(imageData: draft.imageData, symbolName: draft.category.symbolName)
-                    .frame(width: 60, height: 60)
+                    .frame(width: thumbnailSize, height: thumbnailSize)
 
                 PhotosPicker(selection: $photoItem, matching: .images, photoLibrary: .shared()) {
                     Text(draft.imageData == nil ? "Add a Photo" : "Change Photo")

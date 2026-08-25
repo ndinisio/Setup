@@ -51,7 +51,6 @@ struct RootView: View {
             }
         }
         .environment(navigator)
-        .tint(.accentColor)
         .preferredColorScheme(appearance.colorScheme)
         .environment(\.persistenceIsEphemeral, isEphemeral)
         .sheet(isPresented: $navigator.isAddingGear) {

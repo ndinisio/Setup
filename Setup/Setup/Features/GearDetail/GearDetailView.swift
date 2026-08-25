@@ -32,6 +32,9 @@ struct GearDetailView: View {
     @State private var showsDeleteConfirmation = false
     @State private var insightState: InsightState = .idle
 
+    /// Grows with the text size, so the header stays balanced at accessibility sizes.
+    @ScaledMetric(relativeTo: .title3) private var thumbnailSize: CGFloat = 76
+
     private enum InsightState {
         case idle
         case loading
@@ -139,18 +142,27 @@ struct GearDetailView: View {
                     imageData: gear.imageData,
                     symbolName: gear.category.symbolName
                 )
-                .frame(width: 76, height: 76)
+                .frame(width: thumbnailSize, height: thumbnailSize)
 
+                // The name is not repeated here. The navigation bar carries it and
+                // stays visible while scrolling; saying it twice, forty points
+                // apart, is duplication rather than emphasis.
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(gear.displayName)
-                        .font(.title3.weight(.semibold))
-                        .fixedSize(horizontal: false, vertical: true)
                     Text(snapshot.subtitle)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                    Text(gear.category.displayName)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .font(.headline)
+                        .fixedSize(horizontal: false, vertical: true)
+                    // `subtitle` falls back to the category when there is no brand
+                    // or model, so only show the category again when it adds something.
+                    if snapshot.subtitle != gear.category.displayName {
+                        Text(gear.category.displayName)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                    if gear.isFavorite {
+                        Label("Favourite", systemImage: "star.fill")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
                 }
                 Spacer(minLength: 0)
             }

@@ -6,6 +6,45 @@ Commits follow the project convention `vX.Y - "Details of this commit"`.
 
 ---
 
+## v0.7 — Human Interface Guidelines audit
+
+A deliberate pass over the finished interface, checking navigation, typography,
+iconography, colour, materials, accessibility, Dynamic Type, dark mode, motion,
+empty states, errors, destructive actions and touch targets.
+
+**Confirmed clean**
+
+- No hard-coded font sizes anywhere; every text style is semantic.
+- No explicit Liquid Glass, blur or material on the content layer. Navigation
+  bars, the tab bar, toolbars and sheets take the system material on their own,
+  which is what Apple's iOS 26 guidance asks for.
+- No `withAnimation` anywhere, so there is no custom motion to gate behind
+  Reduce Motion — native transitions already respect it.
+- Every screen has a navigation title except the two that correctly should not:
+  the inventory grid, which is embedded content, and onboarding, which carries
+  its title in the content.
+- Every icon-only toolbar button carries a readable title, so it renders as a
+  symbol and reads as words.
+- Status is always said twice — a symbol and a word — before colour is applied.
+  The two remaining colour uses sit on symbols beside text that carries the
+  meaning on its own.
+- Empty states use `ContentUnavailableView` in all six places one is reachable.
+
+**Fixed**
+
+- Thumbnails in the detail and editor screens used fixed 76pt and 60pt frames
+  that would not grow with the text size. Both are now `@ScaledMetric`.
+- The price field was capped at 120pt, which would clip at accessibility text
+  sizes. It now sizes itself.
+- The detail screen printed the item's name in the content header while the
+  navigation bar was already showing it forty points above. The header now
+  leads with brand and model; the navigation bar carries the name and keeps it
+  visible while scrolling. The category line is suppressed when it would repeat
+  the subtitle.
+- Removed a redundant `.tint(.accentColor)` that restated the asset catalogue.
+
+---
+
 ## v0.6 — Documentation and UI tests
 
 **Added**
