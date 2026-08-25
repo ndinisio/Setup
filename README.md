@@ -347,14 +347,26 @@ Things left out on purpose, each with a reason:
 | | |
 |---|---|
 | Unit + UI tests written | Yes — `SetupTests/`, `SetupUITests/` |
-| Compiled | **No** — written on Linux, no Swift/iOS toolchain available |
+| Compiled | **Partially** — a first Xcode build surfaced one error, now fixed |
+| Clean build confirmed | **Not yet** — this repository has no Swift toolchain |
 | Tests executed | **No** — same reason |
 
-The source has been reviewed for API correctness and checked structurally, and
-files are added to the target automatically (the project uses Xcode's
-synchronized file groups, so no `project.pbxproj` changes were needed). But the
-first build in Xcode is the real verification step, and any residual issues are
-most likely to be small SwiftUI initialiser mismatches rather than structural.
+The source was written without access to a macOS toolchain, so it was reviewed
+for API correctness and checked structurally rather than compiled. Files join
+the target automatically — the project uses Xcode's synchronized file groups,
+so no `project.pbxproj` changes were needed.
+
+The first real build surfaced one error: `SetupArchive.swift` called
+`ModelContext.insert` while importing only `Foundation`. Swift requires the
+module that *defines* a member to be imported, even when the value came from
+elsewhere. Fixed, and every source file was then scanned for the same class of
+error across SwiftData, SwiftUI, UIKit, Security, UserNotifications, PhotosUI,
+AppIntents, UniformTypeIdentifiers, Testing and XCTest — no other instance
+exists.
+
+A clean build and test run on macOS remains the real verification step. Any
+residual issues are most likely small SwiftUI initialiser mismatches rather
+than structural ones.
 
 ---
 

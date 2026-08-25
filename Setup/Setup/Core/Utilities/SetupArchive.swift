@@ -15,6 +15,11 @@
 //
 
 import Foundation
+// The archive itself is pure Foundation, but the `GearRepository` extension at
+// the bottom of this file inserts into a `ModelContext`. Calling a member
+// requires importing the module that defines it, even when the value was handed
+// to us from elsewhere.
+import SwiftData
 
 struct SetupArchive: Codable {
 

@@ -6,6 +6,57 @@ Commits follow the project convention `vX.Y - "Details of this commit"`.
 
 ---
 
+## v1.0 — First release
+
+setup is feature-complete against what it set out to be: a personal
+technology-management app that is genuinely useful with no account, no server
+and no AI, and meaningfully better with one.
+
+**What 1.0 contains**
+
+- A local inventory of everything you own, devices and accessories alike, with
+  search, sorting, grouping, filtering, favourites, photos and relationships.
+- Replacement thinking that explains itself — age weighed against the service
+  life its category is judged by, alongside condition, battery dependence,
+  connector maturity and warranty cover, with the reasoning always shown.
+- Compatibility answers derived from a connector graph: what plugs into what,
+  what connects to nothing, and what has no recorded way to charge.
+- Setup health across five named dimensions, each with a reason. No score.
+- A purchase advisor that separates facts from inference from recommendation,
+  and treats "you don't need this" as a complete answer.
+- Claude as the primary model with Groq as a real fallback, behind a provider
+  abstraction that neither the views nor the domain layer know anything about.
+- Siri, Spotlight and Shortcuts support through App Intents.
+- Export and import as plain versioned JSON.
+- 110 unit tests and 10 UI tests.
+
+**Version numbers**
+
+`MARKETING_VERSION` was already `1.0` in the project, so no build settings
+changed. The commit series `v0.1`–`v0.7` is the development history that led
+here; this entry marks the point at which it became a release.
+
+**Fixed on the way to 1.0**
+
+- `SetupArchive.swift` called `ModelContext.insert` while importing only
+  `Foundation`. Swift requires the module that *defines* a member to be
+  imported, even when the value was handed in from elsewhere — the archive
+  struct is pure Foundation, but the `GearRepository` extension at the bottom
+  of the file is not. Found by the first real Xcode build.
+- A scan of all 63 source files for the same class of error — SwiftData,
+  SwiftUI, UIKit, Security, UserNotifications, PhotosUI, AppIntents,
+  UniformTypeIdentifiers, Testing and XCTest members used without their
+  defining module imported — found no other instance.
+
+**Verification status**
+
+The first Xcode build has now run and surfaced exactly one error, fixed above.
+A full clean build and test run on macOS is still the real verification step;
+this repository has no Swift toolchain. Camera scanning, widgets and the app
+icon remain Xcode-owned work; see the README.
+
+---
+
 ## v0.7 — Human Interface Guidelines audit
 
 A deliberate pass over the finished interface, checking navigation, typography,
