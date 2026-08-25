@@ -25,10 +25,11 @@ final class SetupUITests: XCTestCase {
 
     // MARK: Helpers
 
-    private func launch(seeded: Bool = false) -> XCUIApplication {
+    private func launch(seeded: Bool = false, showingWelcome: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-uiTesting"]
         if seeded { app.launchArguments.append("-seedSampleSetup") }
+        if showingWelcome { app.launchArguments.append("-showWelcome") }
         app.launch()
         return app
     }
@@ -68,6 +69,64 @@ final class SetupUITests: XCTestCase {
 
         // An empty state that only says "nothing here" wastes the screen.
         waitFor(app.buttons["Add Equipment"].firstMatch, "the empty state should offer a way in")
+    }
+
+    // MARK: Onboarding
+    //
+    // These cover the first-launch path, which shipped broken once: WelcomeView
+    // reads Navigator from the environment, and the environment was being
+    // injected inside the presentation modifier rather than above it, so the
+    // very first screen anyone saw trapped instead of rendering. Nothing in the
+    // rest of the suite would have caught it, because every other test skips
+    // onboarding.
+
+    func testOnboardingAppearsOnFirstLaunch() {
+        let app = launch(showingWelcome: true)
+
+        waitFor(app.staticTexts["Welcome to setup"], "onboarding should be the first thing shown")
+        XCTAssertTrue(app.buttons["Add Your First Item"].exists)
+        XCTAssertTrue(app.buttons["Explore an Example Setup"].exists)
+        XCTAssertTrue(app.buttons["Not Now"].exists, "onboarding must always be skippable")
+    }
+
+    func testOnboardingPrimaryActionReachesTheAddSheet() {
+        // The regression test proper: this button goes through Navigator, which
+        // is the environment value that was missing.
+        let app = launch(showingWelcome: true)
+
+        let start = app.buttons["Add Your First Item"]
+        waitFor(start, "onboarding should offer its primary action")
+        start.tap()
+
+        waitFor(
+            app.textFields["What do you call it?"],
+            "the primary action should open the add sheet"
+        )
+    }
+
+    func testOnboardingCanLoadTheExampleSetup() {
+        let app = launch(showingWelcome: true)
+
+        let example = app.buttons["Explore an Example Setup"]
+        waitFor(example, "onboarding should offer the example setup")
+        example.tap()
+
+        app.tabBars.buttons["My Setup"].tap()
+        waitFor(
+            element(containing: "MacBook Pro", in: app),
+            "the example setup should be loaded and browsable"
+        )
+    }
+
+    func testOnboardingCanBeSkipped() {
+        let app = launch(showingWelcome: true)
+
+        let skip = app.buttons["Not Now"]
+        waitFor(skip, "onboarding must always be skippable")
+        skip.tap()
+
+        waitFor(app.tabBars.buttons["Home"], "skipping should reveal the app")
+        assertAbsent(app.staticTexts["Welcome to setup"], "onboarding should stay dismissed")
     }
 
     // MARK: Adding

@@ -24,6 +24,7 @@ struct RootView: View {
     @AppStorage(PreferenceKey.hasCompletedWelcome) private var hasCompletedWelcome = false
 
     @State private var navigator = Navigator.shared
+    @State private var hasDismissedWelcome = false
 
     private var appearance: AppAppearance {
         AppAppearance(rawValue: appearanceRaw) ?? .system
@@ -50,24 +51,46 @@ struct RootView: View {
                 SearchView()
             }
         }
-        .environment(navigator)
-        .preferredColorScheme(appearance.colorScheme)
-        .environment(\.persistenceIsEphemeral, isEphemeral)
         .sheet(isPresented: $navigator.isAddingGear) {
             AddGearView()
         }
         .fullScreenCover(isPresented: welcomeBinding) {
             WelcomeView()
         }
+        // Environment injection comes last, so it sits *above* the presentation
+        // modifiers rather than inside them.
+        //
+        // A sheet or cover resolves its environment where it is attached, not
+        // where its content is written. Injecting on the `TabView` and attaching
+        // the presentations outside that scope put the presented content above
+        // the injection point, so `WelcomeView` — which reads `Navigator` — found
+        // nothing and trapped on first launch. `AppDependencies` never had the
+        // problem because `SetupApp` injects it outside `RootView` entirely,
+        // which is the shape being matched here.
+        .environment(navigator)
+        .environment(\.persistenceIsEphemeral, isEphemeral)
+        .preferredColorScheme(appearance.colorScheme)
     }
 
     /// Onboarding is the one flow that earns a full-screen presentation: it is a
     /// first impression, and it has nothing behind it worth keeping in view.
     private var welcomeBinding: Binding<Bool> {
         Binding(
-            get: { !hasCompletedWelcome && !LaunchEnvironment.isUITesting },
-            set: { hasCompletedWelcome = !$0 }
+            get: { shouldShowWelcome && !hasDismissedWelcome },
+            set: { isPresented in
+                guard !isPresented else { return }
+                // Session state as well as the stored flag, so dismissal works
+                // even on a launch that forced onboarding open for a test.
+                hasDismissedWelcome = true
+                hasCompletedWelcome = true
+            }
         )
+    }
+
+    private var shouldShowWelcome: Bool {
+        if LaunchEnvironment.forcesWelcome { return true }
+        if LaunchEnvironment.isUITesting { return false }
+        return !hasCompletedWelcome
     }
 }
 

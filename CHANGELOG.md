@@ -6,6 +6,46 @@ Commits follow the project convention `vX.Y - "Details of this commit"`.
 
 ---
 
+## v1.2 — Fix a crash on first launch
+
+**Fixed**
+
+- The app trapped on first launch with *"No Observable object of type Navigator
+  found."*
+
+  `RootView` injected `Navigator` onto the `TabView`, then attached `.sheet` and
+  `.fullScreenCover` outside that scope. A presentation resolves its environment
+  where it is *attached*, not where its content is written, so the presented
+  content sat above the injection point. `WelcomeView` reads `Navigator`, and
+  onboarding is the very first thing anyone sees, so the first screen of a fresh
+  install trapped instead of rendering.
+
+  The four tabs were never affected — they are inside the `TabView` and so
+  inside the injection. `AppDependencies` never had the problem either, because
+  `SetupApp` injects it outside `RootView` entirely. That is the shape the fix
+  matches: environment injection now comes last in `RootView`'s modifier chain,
+  above the presentations rather than inside them.
+
+**Added**
+
+- `-showWelcome` forces onboarding open even under `-uiTesting`, which otherwise
+  skips it, so the first-launch path stays testable.
+- Four onboarding UI tests, including one that taps *Add Your First Item* — the
+  button that goes through `Navigator` and is therefore the regression test
+  proper for this crash. Nothing in the existing suite could have caught it,
+  because every other test skips onboarding.
+
+**Checked**
+
+- Every view reading `Navigator`, `AppDependencies` or `persistenceIsEphemeral`
+  was audited against its injection point. All are covered, and every `#Preview`
+  injects what it reads.
+- Remaining trap sites are the two compile-time-constant provider URLs and the
+  `fatalError` that fires only if both the on-disk *and* in-memory containers
+  fail. Both are appropriate.
+
+---
+
 ## v1.1 — Build fixes for main-actor default isolation
 
 The project builds with `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`, the Xcode

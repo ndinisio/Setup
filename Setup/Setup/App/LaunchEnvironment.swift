@@ -29,4 +29,14 @@ enum LaunchEnvironment {
     static var seedsSampleSetup: Bool {
         arguments.contains("-seedSampleSetup")
     }
+
+    /// Forces onboarding open even under `-uiTesting`, which otherwise skips it.
+    ///
+    /// The first-launch path needs to stay testable: it is the one screen a
+    /// person sees before anything else, and it is presented rather than pushed,
+    /// which is exactly where a missing environment value goes unnoticed until
+    /// it traps on someone's phone.
+    static var forcesWelcome: Bool {
+        arguments.contains("-showWelcome")
+    }
 }

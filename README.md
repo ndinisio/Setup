@@ -132,6 +132,18 @@ Setup/Setup/
 
 ### The decisions worth knowing about
 
+**Environment injection goes above presentations, not inside them.**
+A `.sheet` or `.fullScreenCover` resolves its environment where it is *attached*,
+not where its content is written. Injecting on an inner view and attaching the
+presentation outside it puts the presented content above the injection point,
+where it will find nothing and trap at runtime — which is exactly how the first
+release crashed on its own onboarding screen.
+
+So in `RootView`, `.environment(...)` comes **last** in the modifier chain, after
+`.sheet` and `.fullScreenCover`; and `SetupApp` injects `AppDependencies` outside
+`RootView` entirely. When adding a presented view that reads an environment
+object, check the injection sits above the presentation.
+
 **The project uses main-actor default isolation.**
 `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` is set (the Xcode 26+ default), so
 every declaration without explicit isolation is `@MainActor`. That suits the app
