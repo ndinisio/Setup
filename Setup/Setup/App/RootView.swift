@@ -66,7 +66,7 @@ struct RootView: View {
     /// first impression, and it has nothing behind it worth keeping in view.
     private var welcomeBinding: Binding<Bool> {
         Binding(
-            get: { !hasCompletedWelcome },
+            get: { !hasCompletedWelcome && !LaunchEnvironment.isUITesting },
             set: { hasCompletedWelcome = !$0 }
         )
     }

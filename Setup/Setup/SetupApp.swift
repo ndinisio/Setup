@@ -49,6 +49,17 @@ enum PersistenceStore {
     /// memory keeps the app usable, keeps export available, and lets Settings
     /// say plainly what happened.
     private static func makeContainer() -> Store {
+        // A UI test must never touch — or leave anything in — the real store.
+        if LaunchEnvironment.isUITesting {
+            let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+            if let container = try? ModelContainer(for: schema, configurations: [configuration]) {
+                if LaunchEnvironment.seedsSampleSetup {
+                    GearRepository(context: container.mainContext).insertSampleSetup()
+                }
+                return Store(container: container, isEphemeral: false)
+            }
+        }
+
         let onDisk = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
         if let container = try? ModelContainer(for: schema, configurations: [onDisk]) {
             return Store(container: container, isEphemeral: false)
