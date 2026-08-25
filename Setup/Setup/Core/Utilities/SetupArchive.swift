@@ -71,7 +71,11 @@ struct SetupArchive: Codable {
         SetupArchive(
             formatVersion: currentFormatVersion,
             exportedAt: Date(),
-            items: gear.map(Item.init(gear:))
+            // A closure rather than `Item.init(gear:)`: an unapplied initialiser
+            // reference is converted to a nonisolated function type, and reading
+            // a `Gear` is main-actor work. A closure inherits the caller's
+            // isolation instead.
+            items: gear.map { Item(gear: $0) }
         )
     }
 

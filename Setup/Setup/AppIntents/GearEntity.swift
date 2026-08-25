@@ -85,7 +85,13 @@ struct GearEntityQuery: EntityQuery, EntityStringQuery {
 
 /// Exposed so a shortcut can say "show my audio gear" rather than only naming a
 /// single item.
-extension CategoryGroup: AppEnum {
+///
+/// The extension is `nonisolated` deliberately. This project builds with
+/// `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`, so an unannotated extension is
+/// main-actor isolated and declares a main-actor-isolated *conformance* — which
+/// the `Sendable`-constrained protocols behind `AppEnum` refuse. Nothing in here
+/// touches isolated state, so there is nothing to give up by opting out.
+nonisolated extension CategoryGroup: AppEnum {
 
     static var typeDisplayRepresentation: TypeDisplayRepresentation {
         TypeDisplayRepresentation(name: "Category")

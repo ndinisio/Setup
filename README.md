@@ -132,6 +132,27 @@ Setup/Setup/
 
 ### The decisions worth knowing about
 
+**The project uses main-actor default isolation.**
+`SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` is set (the Xcode 26+ default), so
+every declaration without explicit isolation is `@MainActor`. That suits the app
+layer, which is main-actor work anyway, but it means two things are worth
+knowing when editing:
+
+- A conformance declared in an unannotated extension is a *main-actor-isolated
+  conformance*. Protocols that constrain `Self` to `Sendable` — `AppEnum` and
+  the display protocols behind it — will reject it. Mark the extension
+  `nonisolated`, as `CategoryGroup: AppEnum` is.
+- An unapplied method reference (`map(Item.init(gear:))`) converts to a
+  *nonisolated* function type and will fail where the work is main-actor. A
+  closure (`map { Item(gear: $0) }`) inherits the caller's isolation and works.
+
+The domain layer — models, engines, the AI provider chain — is written to be
+pure and `Sendable`, and would be more accurately expressed as `nonisolated`.
+Under `SWIFT_VERSION = 5.0` the mismatch is a warning rather than an error, so
+it compiles as-is. Moving the project to Swift 6 language mode would mean
+annotating `Core/` as `nonisolated`; that is a deliberate piece of work, not a
+setting to flip casually.
+
 **One record for devices and accessories.** `Gear` stores both. They differ in
 how the app *talks* about them (`GearKind`), not in how they're stored, which
 keeps queries, search, relationships and export uniform.

@@ -6,6 +6,38 @@ Commits follow the project convention `vX.Y - "Details of this commit"`.
 
 ---
 
+## v1.1 — Build fixes for main-actor default isolation
+
+The project builds with `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`, the Xcode
+26+ default for new projects. Every declaration without explicit isolation is
+therefore `@MainActor`, and two places in the code were written assuming the
+older nonisolated-by-default behaviour.
+
+**Fixed**
+
+- `CategoryGroup`'s `AppEnum` conformance was declared in an unannotated
+  extension, making it a *main-actor-isolated conformance*. The protocols behind
+  `AppEnum` — `AppValue`, `StaticDisplayRepresentable`, `TypeDisplayRepresentable`
+  — constrain `Self` to `Sendable` and reject an isolated conformance. The
+  extension is now `nonisolated`, which costs nothing: none of its members touch
+  isolated state.
+- `SetupArchive.make(from:)` passed `Item.init(gear:)` to `map` as an unapplied
+  initialiser reference. Such a reference converts to a *nonisolated* function
+  type, and reading a `Gear` is main-actor work. Replaced with a closure, which
+  inherits the caller's isolation.
+
+**Deliberately not changed**
+
+- Six other sites pass an unapplied initialiser to `map`/`compactMap`. All of
+  them are in files the compiler type-checked without complaint, including the
+  same two files that failed, so they are correct as written. They were left
+  alone rather than changed on suspicion.
+- The `SWIFT_DEFAULT_ACTOR_ISOLATION` setting itself was not touched. Flipping
+  it to `nonisolated` would change semantics across the whole project, and it is
+  a build setting Xcode owns. See the README for the trade-off.
+
+---
+
 ## v1.0 — First release
 
 setup is feature-complete against what it set out to be: a personal
